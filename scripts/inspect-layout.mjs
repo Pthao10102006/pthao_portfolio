@@ -1,0 +1,11 @@
+import {chromium} from 'playwright-core';
+import {fileURLToPath} from 'node:url';
+const browser=await chromium.launch({executablePath:'C:/Users/PHUONG THAO/AppData/Local/ms-playwright/chromium-1217/chrome-win64/chrome.exe',headless:true});
+const page=await browser.newPage({viewport:{width:320,height:900},colorScheme:'light'});
+await page.goto('http://127.0.0.1:4173/'+(process.argv[2]||''));await page.evaluate(()=>document.fonts.ready);
+console.log(JSON.stringify(await page.evaluate(()=>[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:e.className?.baseVal??e.className,rect:e.getBoundingClientRect(),scroll:e.scrollWidth,text:e.textContent.trim().slice(0,70)})).filter(e=>e.rect.right>innerWidth+1||e.rect.left< -1).map(e=>({...e,rect:{x:e.rect.x,width:e.rect.width,right:e.rect.right}})).slice(0,35)),null,2));
+await page.screenshot({path:fileURLToPath(new URL('../qa/mobile-viewport.png',import.meta.url))});
+await page.setViewportSize({width:1440,height:1000});await page.goto('http://127.0.0.1:4173/');await page.evaluate(()=>document.fonts.ready);
+await page.screenshot({path:fileURLToPath(new URL('../qa/desktop-viewport.png',import.meta.url))});
+console.log(await page.evaluate(()=>({inter:document.fonts.check('16px Inter'),playfair:document.fonts.check('16px "Playfair Display"'),fontErrors:document.fonts.status})));
+await browser.close();
